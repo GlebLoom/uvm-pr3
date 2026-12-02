@@ -28,3 +28,22 @@ def encode(instruction):
         word |= value << shift
         shift += WIDTHS[kind]
     return word.to_bytes(INSTRUCTION_BYTES, "little")
+
+
+def decode(data):
+    """Восстанавливает значения полей одной команды из пяти байтов."""
+    if len(data) != INSTRUCTION_BYTES:
+        raise ValueError("неполная команда")
+    word = int.from_bytes(data, "little")
+    opcode = word & ((1 << OPCODE_BITS) - 1)
+    if opcode not in OPERANDS:
+        raise ValueError(f"неизвестный код операции {opcode}")
+    word >>= OPCODE_BITS
+    values = []
+    for kind in OPERANDS[opcode]:
+        width = WIDTHS[kind]
+        values.append(word & ((1 << width) - 1))
+        word >>= width
+    if word:
+        raise ValueError("в резервных битах команды есть единицы")
+    return (opcode, *values)

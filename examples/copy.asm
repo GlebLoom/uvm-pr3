@@ -1,0 +1,14 @@
+LOAD r0, 30
+LOAD r1, 7
+WRITE r1, 30
+LOAD r1, 0
+WRITE r1, 31
+LOAD r1, 11
+WRITE r1, 32
+
+READ 0, r0, r1
+WRITE r1, 40
+READ 1, r0, r1
+WRITE r1, 41
+READ 2, r0, r1
+WRITE r1, 42
