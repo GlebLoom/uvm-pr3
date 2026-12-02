@@ -1,0 +1,55 @@
+; Первый вектор
+LOAD r0, 100
+LOAD r1, 10
+WRITE r1, 100
+LOAD r1, 4
+WRITE r1, 101
+LOAD r1, 7
+WRITE r1, 102
+LOAD r1, 9
+WRITE r1, 103
+LOAD r1, 31
+WRITE r1, 104
+LOAD r1, 1
+WRITE r1, 105
+LOAD r1, 131071
+WRITE r1, 106
+
+; Второй вектор
+LOAD r1, 34
+WRITE r1, 200
+LOAD r1, 64
+WRITE r1, 201
+LOAD r1, 33
+WRITE r1, 202
+LOAD r1, 63
+WRITE r1, 203
+LOAD r1, 65
+WRITE r1, 204
+LOAD r1, 31
+WRITE r1, 205
+LOAD r1, 17
+WRITE r1, 206
+
+; Результат пишем поверх первого вектора
+READ 0, r0, r1
+LOAD r2, 200
+ROL r2, r1, 100
+READ 1, r0, r1
+LOAD r2, 201
+ROL r2, r1, 101
+READ 2, r0, r1
+LOAD r2, 202
+ROL r2, r1, 102
+READ 3, r0, r1
+LOAD r2, 203
+ROL r2, r1, 103
+READ 4, r0, r1
+LOAD r2, 204
+ROL r2, r1, 104
+READ 5, r0, r1
+LOAD r2, 205
+ROL r2, r1, 105
+READ 6, r0, r1
+LOAD r2, 206
+ROL r2, r1, 106
