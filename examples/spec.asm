@@ -1,0 +1,4 @@
+LOAD r1, 197
+READ 376, r6, r0
+WRITE r0, 807
+ROL r2, r1, 958
