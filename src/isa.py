@@ -14,3 +14,17 @@ INSTRUCTIONS = {
     "WRITE": (WRITE, ("reg", "address")),
     "ROL": (ROL, ("reg", "reg", "address")),
 }
+
+INSTRUCTION_BYTES = 5
+OPERANDS = {opcode: kinds for opcode, kinds in INSTRUCTIONS.values()}
+
+
+def encode(instruction):
+    """Упаковывает поля команды от младших битов к старшим."""
+    opcode, *values = instruction
+    word = opcode
+    shift = OPCODE_BITS
+    for value, kind in zip(values, OPERANDS[opcode]):
+        word |= value << shift
+        shift += WIDTHS[kind]
+    return word.to_bytes(INSTRUCTION_BYTES, "little")

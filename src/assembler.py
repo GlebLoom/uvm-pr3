@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .isa import INSTRUCTIONS, WIDTHS
+from .isa import INSTRUCTIONS, WIDTHS, encode
 
 
 def parse_operand(token, kind):
@@ -49,22 +49,23 @@ def parse_program(source):
 
 
 def main():
-    """Запускает разбор файла и выводит поля в режиме проверки."""
+    """Собирает файл и при необходимости показывает байты."""
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path, help="исходный файл")
     cli.add_argument("output", type=Path, help="выходной файл")
-    cli.add_argument("--test", action="store_true", help="показать поля")
+    cli.add_argument("--test", action="store_true", help="показать байты")
     args = cli.parse_args()
     try:
         program = parse_program(args.source.read_text(encoding="utf-8"))
+        machine = [encode(instruction) for instruction in program]
+        args.output.write_bytes(b"".join(machine))
     except (OSError, ValueError) as error:
         cli.exit(1, f"Ошибка: {error}\n")
+    print(f"Команд: {len(program)}")
     if args.test:
-        for instruction in program:
-            print(", ".join(
-                f"{field}={value}"
-                for field, value in zip("ABCD", instruction)
-            ))
+        for instruction in machine:
+            print(", ".join(f"0x{byte:02X}" for byte in instruction))
+
 
 
 if __name__ == "__main__":
