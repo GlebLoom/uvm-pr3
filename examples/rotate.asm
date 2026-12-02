@@ -1,0 +1,5 @@
+LOAD r0, 9
+LOAD r1, 31
+WRITE r1, 9
+LOAD r1, 3
+ROL r0, r1, 13

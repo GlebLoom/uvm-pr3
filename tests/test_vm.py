@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 from src.assembler import parse_program
 from src.isa import encode
-from src.vm import MEMORY_SIZE, execute, write_dump
+from src.vm import MEMORY_SIZE, execute, rotate_left, write_dump
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -44,3 +44,12 @@ class VMTests(unittest.TestCase):
     def test_truncated_instruction(self):
         with self.assertRaisesRegex(ValueError, "неполная команда"):
             execute(b"\x27")
+
+    def test_rotate_reads_count_from_memory(self):
+        memory = execute(assemble((EXAMPLES / "rotate.asm").read_text()))
+        self.assertEqual(memory[13], 0x80000001)
+
+    def test_whole_turn_and_wrap(self):
+        self.assertEqual(rotate_left(7, 0), 7)
+        self.assertEqual(rotate_left(7, 32), 7)
+        self.assertEqual(rotate_left(0x80000000, 33), 1)

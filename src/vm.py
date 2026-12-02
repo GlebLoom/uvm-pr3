@@ -3,10 +3,12 @@
 import argparse
 from pathlib import Path
 
-from .isa import INSTRUCTION_BYTES, LOAD, READ, WIDTHS, WRITE, decode
+from .isa import INSTRUCTION_BYTES, LOAD, READ, ROL, WIDTHS, WRITE, decode
 
 REGISTER_COUNT = 1 << WIDTHS["reg"]
 MEMORY_SIZE = 1 << WIDTHS["address"]
+WORD_BITS = 32
+WORD_MASK = (1 << WORD_BITS) - 1
 
 
 def checked_address(address):
@@ -14,6 +16,12 @@ def checked_address(address):
     if not 0 <= address < MEMORY_SIZE:
         raise ValueError(f"адрес {address} вне памяти")
     return address
+
+
+def rotate_left(value, count):
+    """Переносит биты, вышедшие слева, обратно в младшие позиции."""
+    count %= WORD_BITS
+    return ((value << count) | (value >> (WORD_BITS - count))) & WORD_MASK
 
 
 def step(instruction, registers, memory):
@@ -29,8 +37,10 @@ def step(instruction, registers, memory):
     elif opcode == WRITE:
         register, address = args
         memory[address] = registers[register]
-    else:
-        raise ValueError(f"код {opcode} пока не выполняется")
+    elif opcode == ROL:
+        pointer, register, address = args
+        count = memory.get(checked_address(registers[pointer]), 0)
+        memory[address] = rotate_left(registers[register], count)
 
 
 def execute(binary):
